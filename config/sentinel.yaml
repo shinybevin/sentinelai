@@ -1,0 +1,64 @@
+project:
+  region: us-central1
+
+repository:
+  owner: shinybevin
+  name: sentinelai
+  default_branch: main
+  connected_repository: projects/project-a6e2f8fd-f89e-4869-963/locations/us-central1/connections/sentinelai-github/repositories/shinybevin-sentinelai
+
+monitoring:
+  production_service_name: demo-payment-api
+
+  log_filter: >
+    resource.type="cloud_run_revision"
+    AND resource.labels.service_name="demo-payment-api"
+    AND httpRequest.status>=500
+    AND httpRequest.status<=599
+
+  incident_autoclose_minutes: 30
+  dedupe_window_minutes: 30
+  evidence_window_minutes: 15
+
+agents:
+  investigation_model: gemini-3.6-flash
+  diagnosis_model: gemini-3.6-flash
+  remediation_model: gemini-3.6-flash
+
+  # Cheap Gemini model for reporting and Sentinel Insight.
+  reporting_model: gemini-3.5-flash-lite
+  insight_model: gemini-3.5-flash-lite
+
+repair:
+  max_attempts: 3
+
+  # Generous enough for real multi-file fixes.
+  max_changed_files: 50
+  max_added_lines: 3000
+  max_deleted_lines: 2000
+  max_total_changed_lines: 5000
+  max_patch_bytes: 500000
+
+sandbox:
+  service_prefix: sentinel-sandbox
+
+  test_image: python:3.13
+
+  test_command: >
+    pip install -q -r demo-target/requirements.txt &&
+    pytest -q demo-target/test_app.py
+
+  smoke_command: >
+    curl -fsS "$SANDBOX_URL/api/payment"
+
+  expected_smoke_status: 200
+
+production:
+  agent_can_write: false
+  agent_can_deploy: false
+  agent_can_merge: false
+  human_approval_required: true
+
+dashboard:
+  title: SentinelAI
+  insight_name: Sentinel Insight

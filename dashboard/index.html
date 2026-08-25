@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>SentinelAI</title>
+
+<style>
+:root {
+  --bg:#050914;
+  --panel:#0b1220;
+  --panel2:#111a2b;
+  --border:#23304a;
+  --text:#e8eefb;
+  --muted:#8794ad;
+  --purple:#8b5cf6;
+  --green:#22c55e;
+  --red:#ef4444;
+  --amber:#f59e0b;
+}
+
+* {
+  box-sizing:border-box;
+}
+
+body {
+  margin:0;
+  background:
+    radial-gradient(circle at 20% 0%,#17203b 0,#050914 40%);
+  color:var(--text);
+  font-family:Inter,Arial,sans-serif;
+}
+
+header {
+  height:72px;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 28px;
+}
+
+.logo {
+  display:flex;
+  gap:12px;
+  align-items:center;
+  font-size:22px;
+  font-weight:800;
+}
+
+.shield {
+  background:var(--purple);
+  width:36px;
+  height:36px;
+  border-radius:10px;
+  display:grid;
+  place-items:center;
+}
+
+.status {
+  color:#86efac;
+  background:#0d2919;
+  border:1px solid #1c5933;
+  border-radius:20px;
+  padding:8px 14px;
+  font-size:12px;
+}
+
+.layout {
+  display:grid;
+  grid-template-columns:220px 1fr;
+  min-height:calc(100vh - 72px);
+}
+
+nav {
+  border-right:1px solid var(--border);
+  padding:20px 12px;
+}
+
+nav div {
+  padding:12px 14px;
+  color:var(--muted);
+  border-radius:8px;
+  margin-bottom:4px;
+}
+
+nav div.active {
+  color:white;
+  background:#171d34;
+}
+
+main {
+  padding:28px;
+  max-width:1500px;
+  width:100%;
+  margin:auto;
+}
+
+h1 {
+  margin-top:0;
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:14px;
+}
+
+.card {
+  background:rgba(11,18,32,.85);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:20px;
+  box-shadow:0 10px 30px rgba(0,0,0,.15);
+}
+
+.metric {
+  font-size:30px;
+  font-weight:800;
+  margin-top:8px;
+}
+
+.muted {
+  color:var(--muted);
+}
+
+.green {
+  color:#4ade80;
+}
+
+.red {
+  color:#f87171;
+}
+
+.amber {
+  color:#fbbf24;
+}
+
+.section {
+  margin-top:18px;
+}
+
+.incident {
+  display:grid;
+  grid-template-columns:1fr 150px 120px;
+  gap:20px;
+  align-items:center;
+}
+
+.badge {
+  display:inline-block;
+  padding:5px 9px;
+  border-radius:20px;
+  font-size:11px;
+  font-weight:700;
+}
+
+.badge.red {
+  background:#351419;
+}
+
+.badge.green {
+  background:#0c2919;
+}
+
+button {
+  border:0;
+  border-radius:8px;
+  padding:11px 15px;
+  color:white;
+  background:linear-gradient(135deg,#7c3aed,#9333ea);
+  cursor:pointer;
+}
+
+button:hover {
+  opacity:.9;
+}
+
+.insight {
+  margin-top:18px;
+  display:grid;
+  grid-template-columns:1fr 2fr;
+  gap:15px;
+}
+
+input {
+  width:100%;
+  padding:14px;
+  background:#070d18;
+  border:1px solid var(--border);
+  border-radius:8px;
+  color:white;
+}
+
+#answer {
+  white-space:pre-wrap;
+  line-height:1.6;
+}
+
+.timeline {
+  border-left:2px solid #333d5b;
+  padding-left:20px;
+}
+
+.step {
+  margin-bottom:20px;
+}
+
+@media(max-width:900px) {
+  .layout {
+    grid-template-columns:1fr;
+  }
+
+  nav {
+    display:none;
+  }
+
+  .grid {
+    grid-template-columns:1fr 1fr;
+  }
+
+  .insight {
+    grid-template-columns:1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+
+<div class="logo">
+  <div class="shield">✦</div>
+  SentinelAI
+</div>
+
+<div class="status">
+  ● SYSTEM OPERATIONAL
+</div>
+
+</header>
+
+<div class="layout">
+
+<nav>
+  <div class="active">◉ Overview</div>
+  <div>◈ Incidents</div>
+  <div>◇ Sandbox Runs</div>
+  <div>▣ Reports</div>
+  <div>⌘ GitHub PRs</div>
+  <div>◌ Monitoring</div>
+  <div>✦ Sentinel Insight</div>
+</nav>
+
+<main>
+
+<h1>Autonomous Incident Remediation</h1>
+
+<p class="muted">
+SentinelAI detects, investigates, repairs and validates production incidents
+without allowing autonomous production changes.
+</p>
+
+<div class="grid">
+
+<div class="card">
+<div class="muted">5xx Error Rate</div>
+<div class="metric green" id="errorRate">0.00%</div>
+</div>
+
+<div class="card">
+<div class="muted">Active Incidents</div>
+<div class="metric" id="active">0</div>
+</div>
+
+<div class="card">
+<div class="muted">Sandbox</div>
+<div class="metric green">HEALTHY</div>
+</div>
+
+<div class="card">
+<div class="muted">Production Writes</div>
+<div class="metric green">BLOCKED</div>
+</div>
+
+</div>
+
+<div class="section card">
+
+<div style="display:flex;justify-content:space-between;align-items:center">
+<h2>Live Incident Stream</h2>
+
+<button onclick="simulate()">
+Simulate 5xx Incident
+</button>
+</div>
+
+<div id="incidents">
+Loading...
+</div>
+
+</div>
+
+<div class="section card">
+
+<h2>Autonomous Workflow</h2>
+
+<div class="timeline">
+
+<div class="step">
+<b>① Detection</b>
+<br>
+<span class="muted">
+Cloud Monitoring → Pub/Sub
+</span>
+</div>
+
+<div class="step">
+<b>② Investigation</b>
+<br>
+<span class="muted">
+Gemini correlates logs, traces and source changes
+</span>
+</div>
+
+<div class="step">
+<b>③ Diagnosis</b>
+<br>
+<span class="muted">
+Evidence-backed root cause
+</span>
+</div>
+
+<div class="step">
+<b>④ Remediation</b>
+<br>
+<span class="muted">
+Minimal patch generated on isolated branch
+</span>
+</div>
+
+<div class="step">
+<b>⑤ Sandbox Loop</b>
+<br>
+<span class="muted">
+Build → test → deploy → observe → rollback → retry
+</span>
+</div>
+
+<div class="step">
+<b>⑥ Human Gate</b>
+<br>
+<span class="muted">
+Validated PR → human approval → production
+</span>
+</div>
+
+</div>
+
+</div>
+
+<div class="section card">
+
+<h2>✦ Sentinel Insight</h2>
+
+<p class="muted">
+AI-powered Incident Intelligence — powered by Gemini 3.5 Flash-Lite.
+</p>
+
+<div style="display:flex;gap:10px">
+<input
+ id="question"
+ placeholder="Why did the first remediation fail?"
+>
+
+<button onclick="askInsight()">Ask</button>
+</div>
+
+<div id="answer" style="margin-top:20px"></div>
+
+</div>
+
+</main>
+</div>
+
+<script>
+
+async function refresh() {
+
+    const response =
+        await fetch("/api/incidents");
+
+    const incidents =
+        await response.json();
+
+    document.getElementById("active").textContent =
+        incidents.filter(
+            x => ![
+              "READY_FOR_HUMAN_APPROVAL",
+              "FAILED_AFTER_MAX_ATTEMPTS"
+            ].includes(x.status)
+        ).length;
+
+    const container =
+        document.getElementById("incidents");
+
+    if (!incidents.length) {
+        container.innerHTML =
+            "<p class='muted'>No incidents yet.</p>";
+
+        return;
+    }
+
+    container.innerHTML =
+        incidents.map(i => {
+
+            const statusClass =
+                i.status ===
+                "READY_FOR_HUMAN_APPROVAL"
+                ? "green"
+                : "red";
+
+            return `
+            <div class="card" style="margin-top:10px">
+              <div class="incident">
+
+                <div>
+                  <b>${i.incident_id}</b>
+                  <br>
+                  <span class="muted">
+                    ${i.service || "unknown service"}
+                    · ${i.error_type || "5xx"}
+                  </span>
+                </div>
+
+                <div>
+                  Attempt ${i.attempt || 0}
+                </div>
+
+                <div>
+                  <span class="badge ${statusClass}">
+                    ${i.status}
+                  </span>
+                </div>
+
+              </div>
+            </div>
+            `;
+
+        }).join("");
+}
+
+
+async function simulate() {
+
+    await fetch(
+        "/api/demo/incident",
+        {
+            method:"POST"
+        }
+    );
+
+    setTimeout(refresh,1000);
+}
+
+
+async function askInsight() {
+
+    const question =
+        document.getElementById("question").value;
+
+    const answer =
+        document.getElementById("answer");
+
+    answer.textContent =
+        "Sentinel Insight is investigating the evidence...";
+
+    const response =
+        await fetch(
+            "/api/insight",
+            {
+                method:"POST",
+                headers:{
+                    "Content-Type":"application/json"
+                },
+                body:JSON.stringify({
+                    question
+                })
+            }
+        );
+
+    const data =
+        await response.json();
+
+    answer.textContent =
+        data.answer;
+}
+
+
+refresh();
+
+setInterval(refresh,5000);
+
+</script>
+
+</body>
+</html>
