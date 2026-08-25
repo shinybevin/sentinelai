@@ -1,0 +1,9 @@
+{
+  "type": "pubsub",
+  "displayName": "SentinelAI PubSub",
+  "description": "SentinelAI production incident automation",
+  "enabled": true,
+  "labels": {
+    "topic": "projects/project-a6e2f8fd-f89e-4869-963/topics/sentinel-incidents"
+  }
+}

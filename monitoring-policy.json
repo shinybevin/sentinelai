@@ -1,0 +1,22 @@
+{
+  "displayName": "SentinelAI - Production 5xx",
+  "combiner": "OR",
+  "conditions": [
+    {
+      "displayName": "Production HTTP 5xx",
+      "conditionMatchedLog": {
+        "filter": "resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"demo-payment-api\" AND httpRequest.status>=500 AND httpRequest.status<=599"
+      }
+    }
+  ],
+  "notificationChannels": [
+    "projects/project-a6e2f8fd-f89e-4869-963/notificationChannels/711658703985896262"
+  ],
+  "alertStrategy": {
+    "notificationRateLimit": {
+      "period": "300s"
+    },
+    "autoClose": "1800s"
+  },
+  "enabled": true
+}
