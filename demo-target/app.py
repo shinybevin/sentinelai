@@ -17,6 +17,11 @@ def health():
     return jsonify({"status": "healthy"})
 
 
+@app.get("/inventory")
+def inventory():
+    return jsonify({"status": "available"})
+
+
 @app.get("/api/payment")
 def payment():
     payload = {

@@ -17,6 +17,12 @@ def test_health(client):
     assert response.status_code == 200
 
 
+def test_inventory(client):
+    response = client.get("/inventory")
+
+    assert response.status_code == 200
+
+
 def test_payment_without_discount_must_not_fail(client):
     response = client.get("/api/payment")
 
