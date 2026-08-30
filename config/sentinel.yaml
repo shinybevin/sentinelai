@@ -49,7 +49,7 @@ sandbox:
     pytest -q demo-target/test_app.py
 
   smoke_command: >
-    curl -fsS "$SANDBOX_URL/api/payment"
+    curl -fsS "$$SANDBOX_URL/api/payment"
 
   expected_smoke_status: 200
 

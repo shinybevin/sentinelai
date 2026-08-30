@@ -49,33 +49,33 @@ SERVICE="{service}"
 IMAGE="{image}"
 REGION="{self.region}"
 
-PREVIOUS="$(gcloud run services describe "$SERVICE" \
-  --region="$REGION" \
+PREVIOUS="$$(gcloud run services describe "$$SERVICE" \
+  --region="$$REGION" \
   --format='value(status.traffic[0].revisionName)' 2>/dev/null || true)"
 
-gcloud run deploy "$SERVICE" \
-  --image="$IMAGE" \
-  --region="$REGION" \
+gcloud run deploy "$$SERVICE" \
+  --image="$$IMAGE" \
+  --region="$$REGION" \
   --allow-unauthenticated \
   --quiet
 
-URL="$(gcloud run services describe "$SERVICE" \
-  --region="$REGION" \
+URL="$$(gcloud run services describe "$$SERVICE" \
+  --region="$$REGION" \
   --format='value(status.url)')"
 
-export SANDBOX_URL="$URL"
+export SANDBOX_URL="$$URL"
 
-echo "SANDBOX_URL=$SANDBOX_URL"
+echo "SANDBOX_URL=$$SANDBOX_URL"
 
 if bash -lc '{smoke_command}'; then
     echo "SANDBOX_VALIDATION=PASS"
 else
     echo "SANDBOX_VALIDATION=FAIL"
 
-    if [ -n "$PREVIOUS" ]; then
-        gcloud run services update-traffic "$SERVICE" \
-          --region="$REGION" \
-          --to-revisions="$PREVIOUS=100" \
+    if [ -n "$$PREVIOUS" ]; then
+        gcloud run services update-traffic "$$SERVICE" \
+          --region="$$REGION" \
+          --to-revisions="$$PREVIOUS=100" \
           --quiet || true
     fi
 
@@ -84,6 +84,10 @@ fi
 """
 
         build = {
+            "serviceAccount": (
+                f"projects/{self.project}/serviceAccounts/"
+                f"sentinel-worker@{self.project}.iam.gserviceaccount.com"
+            ),
             "source": {
                 "connectedRepository": {
                     "repository": self.repo_resource,
@@ -124,7 +128,10 @@ fi
                     ]
                 }
             ],
-            "timeout": "1200s"
+            "timeout": "1200s",
+            "options": {
+                "logging": "CLOUD_LOGGING_ONLY"
+            }
         }
 
         url = (
@@ -138,7 +145,10 @@ fi
             timeout=30
         )
 
-        response.raise_for_status()
+        if not response.ok:
+            print("CLOUDBUILD_CREATE_STATUS:", response.status_code)
+            print("CLOUDBUILD_CREATE_RESPONSE:", response.text)
+            response.raise_for_status()
 
         build_data = response.json()
         build_id = build_data["id"]
