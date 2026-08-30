@@ -5,10 +5,8 @@ app = Flask(__name__)
 
 def calculate_total(payload):
     amount = float(payload.get("amount", 100))
-    discount = payload.get("discount")
-
-    # INTENTIONAL DEMO BUG:
-    # discount can be None, causing a production 500.
+    discount_val = payload.get("discount")
+    discount = float(discount_val) if discount_val is not None else 0.0
     return amount - discount
 
 
@@ -34,6 +32,7 @@ def payment():
 @app.post("/api/payment")
 def payment_post():
     payload = request.get_json(silent=True) or {}
+
 
     total = calculate_total(payload)
 
