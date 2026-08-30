@@ -6,9 +6,14 @@ app = Flask(__name__)
 def calculate_total(payload):
     amount = float(payload.get("amount", 100))
     discount = payload.get("discount")
+    if discount is None:
+        discount = 0.0
+    else:
+        try:
+            discount = float(discount)
+        except (ValueError, TypeError):
+            discount = 0.0
 
-    # INTENTIONAL DEMO BUG:
-    # discount can be None, causing a production 500.
     return amount - discount
 
 
